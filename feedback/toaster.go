@@ -1,8 +1,10 @@
 package feedback
 
 import (
-	"github.com/ELY-Open-Source/CrychicUI/kit"
-	"github.com/ELY-Open-Source/CrychicUI/sound"
+	"github.com/icepie/CrychicUI/icon"
+	"github.com/icepie/CrychicUI/kit"
+	"github.com/icepie/CrychicUI/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -10,69 +12,89 @@ import (
 type ToasterOptions struct {
 	// Close names each close button; "Close" when empty.
 	Close string
+	// Align places the toast stack horizontally; defaults to s.Center.
+	Align s.Alignment
 }
 
-var toastMotion = ui.ElementTransition{Animation: &ui.Snappy, Exit: &ui.Motion{X: 40}}
-
-// toastTone reads a toast's Type as a tone.
-func toastTone(kind string) Tone {
+func toastAccent(kind string) (string, s.Color) {
 	switch kind {
-	case "", "info":
-		return ToneInfo
 	case "success":
-		return ToneSuccess
+		return "check-circle-2", s.Palette.Success
 	case "warning":
-		return ToneWarning
+		return "alert-triangle", s.Palette.Warning
 	case "error":
-		return ToneDanger
+		return "alert-circle", s.Palette.Danger
+	default:
+		return "info", s.Palette.Accent
 	}
-	panic("feedback: unknown toast type " + kind)
 }
 
-// Toaster styles window toasts; Type picks info, success, warning, error.
-func Toaster(c *ui.Context, o ToasterOptions) ui.Element {
+// Toaster styles window toasts via MyGo 1.0's ToastViewportBase.
+func Toaster(o ToasterOptions) {
 	if o.Close == "" {
 		o.Close = "Close"
 	}
-	t := c.Theme()
-	return ui.ToastViewportBase(c, func(viewport ui.Element, toasts []ui.Toast) {
-		viewport.Padding(t.Space(4)).Gap(t.Space(2)).AlignItems(ui.End)
-		seen := ui.Local(viewport, "seen", func() map[uint64]bool { return map[uint64]bool{} })
-		for _, toast := range toasts {
-			tone := toastTone(toast.Type)
-			c.Key(toast.ID)
-			parts := ui.ToastBase(c, toast)
-			if id := parts.Root.ID(); !(*seen)[id] {
-				(*seen)[id] = true
-				sound.Play(sound.Notify)
-				kit.Log("Toaster", "shown", "count", len(toasts))
-			}
-			kit.Arrive(toastFace(c, parts.Root), ui.Pose{Y: t.Space(4), Fade: 1}, 0).Transition(toastMotion).Children(func() {
-				toastBody(c, tone, toast.Title, toast.Description)
-				keys := ui.Column(c).Gap(t.Space(2)).AlignItems(ui.End)
-				if keys.Shortcut(0, ui.KeyEscape) {
-					c.CloseToast(toast.ID)
-					sound.Play(sound.Close)
-					kit.Log("Toaster", "escaped")
+	align := o.Align
+	if align == 0 {
+		align = s.Center
+	}
+	ui.ToastViewportBase(func(v ui.Element) {
+		v.Style(
+			s.Position(s.Absolute),
+			s.Bottom(16),
+			s.Left(16),
+			s.Right(16),
+			s.Gap(8),
+			s.Align(align),
+		)
+	}, func(t ui.ToastParts) {
+		sound.Play(sound.Notify)
+		glyph, tone := toastAccent(t.Type)
+		t.Root.Style(
+			kit.Enter,
+			s.MinWidth(220),
+			s.MaxWidth(420),
+			s.Padding(10, 14),
+			s.Gap(10),
+			s.Radius(10),
+			s.Background(s.Palette.Surface),
+			s.BorderWidth(1),
+			s.BorderColor(s.Palette.Border),
+			s.Shadow(s.BoxShadow{Y: 6, Blur: 20, Color: kit.Shade(0.18)}),
+			s.Align(s.Center),
+		)
+		ui.Row().Style(s.Width(s.Fill), s.Gap(10), s.Align(s.Center)).Children(func() {
+			ui.Icon(icon.Must(glyph)).Style(s.Width(16), s.Height(16), s.Shrink(0), s.TextColor(tone))
+			ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(2)).Children(func() {
+				ui.Text(t.Title).Style(s.FontSize(13), s.FontWeight(s.Semibold), s.TextColor(s.Palette.Text))
+				if t.Description != "" {
+					ui.Text(t.Description).Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
 				}
-				keys.Children(func() {
-					if kit.Clicked(cross(c, parts.CloseButton().Label(o.Close)), sound.Close) {
-						kit.Log("Toaster", "closed")
-					}
-					if toast.Action != "" {
-						a := parts.ActionButton().Padding(t.Space(1.5), t.Space(3)).Radius(t.Radius).Border(1, t.Border)
-						bg := t.Surface
-						if a.Hovered() {
-							bg = t.SurfaceHover
-						}
-						a.Background(a.AnimateColor("bg", bg, quick))
-						kit.Press(a).Children(func() { ui.Text(c, toast.Action).SingleLine() })
-						if kit.Clicked(a, sound.Tap) {
-							kit.Log("Toaster", "action")
-						}
-					}
-				})
 			})
-		}
+			if t.Action != "" {
+				t.ActionButton().Style(
+					s.Padding(4, 10),
+					s.Radius(6),
+					s.BorderWidth(1),
+					s.BorderColor(s.Palette.Border),
+					s.Background(s.Palette.Background),
+					s.Hover(s.Background(s.Palette.SurfaceHover)),
+				).Children(func() {
+					ui.Text(t.Action).Style(s.FontSize(12), s.SingleLine(true))
+				})
+			}
+			t.CloseButton().Label(o.Close).Style(
+				s.Width(24),
+				s.Height(24),
+				s.Radius(6),
+				s.Align(s.Center),
+				s.Justify(s.Center),
+				s.Shrink(0),
+				s.Background(s.Transparent),
+				s.Hover(s.Background(s.Palette.SurfaceHover)),
+			).Children(func() {
+				ui.Icon(icon.Must("x")).Style(s.Width(14), s.Height(14), s.TextColor(s.Palette.TextMuted))
+			})
+		})
 	})
 }

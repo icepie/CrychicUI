@@ -1,3 +1,5 @@
+//go:build crychic_legacy
+
 // Package fx holds backdrops, particles, borders and text fills.
 package fx
 
@@ -6,8 +8,8 @@ import (
 	"slices"
 	"time"
 
-	"github.com/ELY-Open-Source/CrychicUI/kit"
-	"github.com/ELY-Open-Source/CrychicUI/sound"
+	"github.com/icepie/CrychicUI/kit"
+	"github.com/icepie/CrychicUI/sound"
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/shader"
 )

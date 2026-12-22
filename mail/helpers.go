@@ -1,12 +1,14 @@
+//go:build crychic_legacy
+
 // Package mail holds mail and communication components.
 package mail
 
 import (
 	"fmt"
 
-	"github.com/ELY-Open-Source/CrychicUI/display"
-	"github.com/ELY-Open-Source/CrychicUI/icon"
-	"github.com/ELY-Open-Source/CrychicUI/kit"
+	"github.com/icepie/CrychicUI/display"
+	"github.com/icepie/CrychicUI/icon"
+	"github.com/icepie/CrychicUI/kit"
 	"github.com/egoist/mygo/ui"
 )
 

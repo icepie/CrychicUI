@@ -1,3 +1,5 @@
+//go:build crychic_legacy
+
 package diagram
 
 import (
@@ -5,8 +7,8 @@ import (
 	"fmt"
 
 	pele "github.com/Broderick-Westrope/pele-go"
-	"github.com/ELY-Open-Source/CrychicUI/feedback"
-	"github.com/ELY-Open-Source/CrychicUI/kit"
+	"github.com/icepie/CrychicUI/feedback"
+	"github.com/icepie/CrychicUI/kit"
 	"github.com/egoist/mygo/ui"
 )
 

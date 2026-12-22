@@ -1,10 +1,12 @@
+//go:build crychic_legacy
+
 package color
 
 import (
 	"fmt"
 
-	"github.com/ELY-Open-Source/CrychicUI/icon"
-	"github.com/ELY-Open-Source/CrychicUI/kit"
+	"github.com/icepie/CrychicUI/icon"
+	"github.com/icepie/CrychicUI/kit"
 	"github.com/egoist/mygo/ui"
 )
 

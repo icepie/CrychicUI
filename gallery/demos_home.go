@@ -1,3 +1,5 @@
+//go:build crychic_legacy
+
 package gallery
 
 import (
@@ -6,7 +8,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/ELY-Open-Source/CrychicUI/home"
+	"github.com/icepie/CrychicUI/home"
 	"github.com/egoist/mygo/ui"
 )
 

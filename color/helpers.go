@@ -1,3 +1,5 @@
+//go:build crychic_legacy
+
 // Package color holds components that choose and inspect colors.
 package color
 

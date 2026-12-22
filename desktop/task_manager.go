@@ -1,3 +1,5 @@
+//go:build crychic_legacy
+
 package desktop
 
 import (
@@ -6,8 +8,8 @@ import (
 	"slices"
 	"strconv"
 
-	"github.com/ELY-Open-Source/CrychicUI/kit"
-	"github.com/ELY-Open-Source/CrychicUI/typography"
+	"github.com/icepie/CrychicUI/kit"
+	"github.com/icepie/CrychicUI/typography"
 	"github.com/egoist/mygo/ui"
 )
 

@@ -1,3 +1,5 @@
+//go:build crychic_legacy
+
 //go:build js && wasm
 
 package main
@@ -5,8 +7,8 @@ package main
 import (
 	"syscall/js"
 
-	"github.com/ELY-Open-Source/CrychicUI/gallery"
-	"github.com/ELY-Open-Source/CrychicUI/sound"
+	"github.com/icepie/CrychicUI/gallery"
+	"github.com/icepie/CrychicUI/sound"
 )
 
 // hook exports window.__crychic for Playwright.

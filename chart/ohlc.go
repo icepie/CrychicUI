@@ -1,7 +1,9 @@
+//go:build crychic_legacy
+
 package chart
 
 import (
-	"github.com/ELY-Open-Source/CrychicUI/kit"
+	"github.com/icepie/CrychicUI/kit"
 	"github.com/egoist/mygo/ui"
 	mc "github.com/egoist/mygo/ui/chart"
 )

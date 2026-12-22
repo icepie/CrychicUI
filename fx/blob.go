@@ -1,10 +1,12 @@
+//go:build crychic_legacy
+
 package fx
 
 import (
 	"math"
 	"time"
 
-	"github.com/ELY-Open-Source/CrychicUI/kit"
+	"github.com/icepie/CrychicUI/kit"
 	"github.com/egoist/mygo/ui"
 )
 

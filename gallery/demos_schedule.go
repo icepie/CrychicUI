@@ -1,10 +1,12 @@
+//go:build crychic_legacy
+
 package gallery
 
 import (
 	"fmt"
 	"time"
 
-	"github.com/ELY-Open-Source/CrychicUI/schedule"
+	"github.com/icepie/CrychicUI/schedule"
 	"github.com/egoist/mygo/ui"
 )
 

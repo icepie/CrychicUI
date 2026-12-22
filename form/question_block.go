@@ -1,8 +1,10 @@
+//go:build crychic_legacy
+
 package form
 
 import (
-	"github.com/ELY-Open-Source/CrychicUI/input"
-	"github.com/ELY-Open-Source/CrychicUI/kit"
+	"github.com/icepie/CrychicUI/input"
+	"github.com/icepie/CrychicUI/kit"
 	"github.com/egoist/mygo/ui"
 )
 

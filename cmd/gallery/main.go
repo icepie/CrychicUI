@@ -1,3 +1,5 @@
+//go:build crychic_legacy
+
 // Command gallery opens the CrychicUI gallery on desktops and browsers.
 package main
 
@@ -6,7 +8,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/ELY-Open-Source/CrychicUI/gallery"
+	"github.com/icepie/CrychicUI/gallery"
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
 )

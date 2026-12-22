@@ -1,7 +1,9 @@
+//go:build crychic_legacy
+
 package overlay
 
 import (
-	"github.com/ELY-Open-Source/CrychicUI/feedback"
+	"github.com/icepie/CrychicUI/feedback"
 	"github.com/egoist/mygo/ui"
 )
 

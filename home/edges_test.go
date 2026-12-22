@@ -1,3 +1,5 @@
+//go:build crychic_legacy
+
 package home
 
 import (

@@ -1,7 +1,7 @@
 package display
 
 import (
-	"github.com/ELY-Open-Source/CrychicUI/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -23,24 +23,32 @@ type BadgeOptions struct {
 	Variant BadgeVariant
 }
 
-// Badge is a small semantic pill popping in.
-func Badge(c *ui.Context, text string, o BadgeOptions) ui.Element {
+// Badge is a small semantic pill.
+func Badge[V ui.StringValue](text V, o BadgeOptions) ui.Element {
 	if o.Variant < BadgeNeutral || o.Variant > BadgeDanger {
 		panic("display: Badge variant out of range")
 	}
-	t := c.Theme()
-	bg, fg, border := t.Surface, t.Text, t.Border
+	bg, fg, border := s.Palette.Surface, s.Palette.Text, s.Palette.Border
 	switch o.Variant {
 	case BadgeAccent:
-		bg, fg, border = t.Accent, t.AccentText, t.Accent
+		bg, fg, border = s.Palette.Accent, s.Palette.AccentText, s.Palette.Accent
 	case BadgeSuccess:
-		bg, fg, border = t.Success, t.AccentText, t.Success
+		bg, fg, border = s.Palette.Success, s.Palette.AccentText, s.Palette.Success
 	case BadgeWarning:
-		bg, fg, border = t.Warning, t.AccentText, t.Warning
+		bg, fg, border = s.Palette.Warning, s.Palette.AccentText, s.Palette.Warning
 	case BadgeDanger:
-		bg, fg, border = t.Danger, t.AccentText, t.Danger
+		bg, fg, border = s.Palette.Danger, s.Palette.AccentText, s.Palette.Danger
 	}
-	root := ui.Row(c).AlignSelf(ui.Start).Padding(t.Space(0.5), t.Space(2)).Radius(999).
-		Background(bg).TextColor(fg).Border(1, border).Children(func() { ui.Text(c, text).FontSize(t.Rem(0.85)) })
-	return kit.Arrive(root, ui.Pose{Scale: 0.8, Fade: 1}, 0)
+	return ui.Row().Style(
+		s.AlignSelf(s.Center),
+		s.Shrink(0),
+		s.Padding(2, 8),
+		s.Radius(999),
+		s.Background(bg),
+		s.TextColor(fg),
+		s.BorderWidth(1),
+		s.BorderColor(border),
+	).Children(func() {
+		ui.Text(text).Style(s.FontSize(11), s.FontWeight(s.Semibold), s.SingleLine(true))
+	})
 }

@@ -1,3 +1,5 @@
+//go:build crychic_legacy
+
 package home
 
 import (
@@ -7,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ELY-Open-Source/CrychicUI/kit"
-	"github.com/ELY-Open-Source/CrychicUI/sound"
+	"github.com/icepie/CrychicUI/kit"
+	"github.com/icepie/CrychicUI/sound"
 	"github.com/egoist/mygo/ui"
 )
 

@@ -1,3 +1,5 @@
+//go:build crychic_legacy
+
 // Package gallery shows every component live.
 package gallery
 

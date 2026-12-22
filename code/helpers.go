@@ -1,3 +1,5 @@
+//go:build crychic_legacy
+
 // Package code holds code viewing and tooling components.
 package code
 
@@ -9,10 +11,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ELY-Open-Source/CrychicUI/button"
-	"github.com/ELY-Open-Source/CrychicUI/icon"
-	"github.com/ELY-Open-Source/CrychicUI/kit"
-	"github.com/ELY-Open-Source/CrychicUI/sound"
+	"github.com/icepie/CrychicUI/button"
+	"github.com/icepie/CrychicUI/icon"
+	"github.com/icepie/CrychicUI/kit"
+	"github.com/icepie/CrychicUI/sound"
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/editor"
 )

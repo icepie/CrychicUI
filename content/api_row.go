@@ -1,10 +1,12 @@
+//go:build crychic_legacy
+
 package content
 
 import (
 	"fmt"
 	"strings"
 
-	"github.com/ELY-Open-Source/CrychicUI/kit"
+	"github.com/icepie/CrychicUI/kit"
 	"github.com/egoist/mygo/ui"
 )
 

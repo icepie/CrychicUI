@@ -1,10 +1,12 @@
+//go:build crychic_legacy
+
 package gallery
 
 import (
 	"fmt"
 	"strings"
 
-	"github.com/ELY-Open-Source/CrychicUI/typography"
+	"github.com/icepie/CrychicUI/typography"
 	"github.com/egoist/mygo/ui"
 )
 

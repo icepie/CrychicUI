@@ -1,11 +1,13 @@
+//go:build crychic_legacy
+
 package form
 
 import (
 	"testing"
 
-	"github.com/ELY-Open-Source/CrychicUI/input"
+	"github.com/icepie/CrychicUI/input"
 
-	"github.com/ELY-Open-Source/CrychicUI/sound"
+	"github.com/icepie/CrychicUI/sound"
 	"github.com/egoist/mygo/ui"
 )
 

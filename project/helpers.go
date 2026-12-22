@@ -1,3 +1,5 @@
+//go:build crychic_legacy
+
 // Package project holds task management components.
 package project
 
@@ -6,8 +8,8 @@ import (
 	"hash/fnv"
 	"math"
 
-	"github.com/ELY-Open-Source/CrychicUI/icon"
-	"github.com/ELY-Open-Source/CrychicUI/kit"
+	"github.com/icepie/CrychicUI/icon"
+	"github.com/icepie/CrychicUI/kit"
 	"github.com/egoist/mygo/ui"
 )
 

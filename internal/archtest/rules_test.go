@@ -1,3 +1,5 @@
+//go:build crychic_legacy
+
 // Package archtest checks the project's import and file rules.
 package archtest
 

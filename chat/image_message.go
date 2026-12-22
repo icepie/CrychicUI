@@ -1,11 +1,13 @@
+//go:build crychic_legacy
+
 package chat
 
 import (
 	"fmt"
 
-	"github.com/ELY-Open-Source/CrychicUI/kit"
-	"github.com/ELY-Open-Source/CrychicUI/overlay"
-	"github.com/ELY-Open-Source/CrychicUI/sound"
+	"github.com/icepie/CrychicUI/kit"
+	"github.com/icepie/CrychicUI/overlay"
+	"github.com/icepie/CrychicUI/sound"
 	"github.com/egoist/mygo/ui"
 )
 

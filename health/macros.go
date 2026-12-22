@@ -1,10 +1,12 @@
+//go:build crychic_legacy
+
 package health
 
 import (
 	"fmt"
 	"math"
 
-	"github.com/ELY-Open-Source/CrychicUI/kit"
+	"github.com/icepie/CrychicUI/kit"
 	"github.com/egoist/mygo/ui"
 )
 

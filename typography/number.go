@@ -1,9 +1,11 @@
+//go:build crychic_legacy
+
 package typography
 
 import (
 	"math"
 
-	"github.com/ELY-Open-Source/CrychicUI/kit"
+	"github.com/icepie/CrychicUI/kit"
 	"github.com/egoist/mygo/i18n"
 	"github.com/egoist/mygo/ui"
 )

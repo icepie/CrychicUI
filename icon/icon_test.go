@@ -5,6 +5,7 @@ import (
 	"slices"
 	"testing"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -47,8 +48,8 @@ func TestNamesIsACopy(t *testing.T) {
 }
 
 func TestIconDraws(t *testing.T) {
-	img := ui.Render(func(c *ui.Context) {
-		ui.Icon(c, Must("check")).Size(24, 24)
+	img := ui.Render(func() {
+		ui.Icon(Must("check")).Style(s.Width(24), s.Height(24))
 	}, 32, 32, 1)
 	bg := img.RGBAAt(0, 0)
 	inked := 0
@@ -65,8 +66,8 @@ func TestIconDraws(t *testing.T) {
 }
 
 func TestFilledHeart(t *testing.T) {
-	outline := ui.Render(func(c *ui.Context) { ui.Icon(c, Must("heart")).Size(24, 24) }, 32, 32, 1)
-	filled := ui.Render(func(c *ui.Context) { ui.Icon(c, Filled("heart")).Size(24, 24) }, 32, 32, 1)
+	outline := ui.Render(func() { ui.Icon(Must("heart")).Style(s.Width(24), s.Height(24)) }, 32, 32, 1)
+	filled := ui.Render(func() { ui.Icon(Filled("heart")).Style(s.Width(24), s.Height(24)) }, 32, 32, 1)
 	count := func(img *image.RGBA) int {
 		bg, n := img.RGBAAt(0, 0), 0
 		for y := range 32 {

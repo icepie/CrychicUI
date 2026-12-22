@@ -1,3 +1,5 @@
+//go:build crychic_legacy
+
 package data
 
 import (
@@ -5,7 +7,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/ELY-Open-Source/CrychicUI/sound"
+	"github.com/icepie/CrychicUI/sound"
 	"github.com/egoist/mygo/ui"
 )
 

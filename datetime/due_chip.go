@@ -1,10 +1,12 @@
+//go:build crychic_legacy
+
 package datetime
 
 import (
 	"fmt"
 	"time"
 
-	"github.com/ELY-Open-Source/CrychicUI/icon"
+	"github.com/icepie/CrychicUI/icon"
 	"github.com/egoist/mygo/i18n"
 	"github.com/egoist/mygo/ui"
 )

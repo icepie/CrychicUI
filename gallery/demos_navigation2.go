@@ -1,11 +1,13 @@
+//go:build crychic_legacy
+
 package gallery
 
 import (
 	"fmt"
 
-	"github.com/ELY-Open-Source/CrychicUI/button"
-	"github.com/ELY-Open-Source/CrychicUI/kit"
-	"github.com/ELY-Open-Source/CrychicUI/navigation"
+	"github.com/icepie/CrychicUI/button"
+	"github.com/icepie/CrychicUI/kit"
+	"github.com/icepie/CrychicUI/navigation"
 	"github.com/egoist/mygo/ui"
 )
 

@@ -1,3 +1,5 @@
+//go:build crychic_legacy
+
 package gallery
 
 import (
@@ -7,7 +9,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/ELY-Open-Source/CrychicUI/choice"
+	"github.com/icepie/CrychicUI/choice"
 	"github.com/egoist/mygo/ui"
 )
 

@@ -1,23 +1,28 @@
 package button
 
 import (
-	"github.com/ELY-Open-Source/CrychicUI/sound"
+	"github.com/icepie/CrychicUI/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
-// TextButton is an inline text action with animated color.
-func TextButton(c *ui.Context, label string) ui.Element {
-	t := c.Theme()
-	root := textBase(c, label).Padding(t.Space(1), t.Space(1)).Background(t.Background.Alpha(0))
-	color := t.Accent
-	if root.Pressed() {
-		color = t.AccentPressed
-	} else if root.Hovered() {
-		color = t.AccentHover
-	}
-	root.TextColor(root.AnimateColor("color", color, ui.Snappy)).Children(func() { ui.Text(c, label).SingleLine() })
-	if root.Clicked() {
-		sound.Play(sound.Tap)
-	}
-	return root
+var textButtonStyle = s.Of(
+	s.Padding(4, 6),
+	s.Radius(6),
+	s.Align(s.Center),
+	s.Justify(s.Center),
+	s.Background(s.Transparent),
+	s.TextColor(s.Palette.Accent),
+	s.Cursor(s.CursorPointer),
+	ui.Animate(&ui.Transition{Animation: ui.Snappy, Colors: true, Pose: true}),
+	s.Hover(s.TextColor(s.Palette.AccentHover)),
+	s.Pressed(s.TextColor(s.Palette.AccentPressed)),
+)
+
+// TextButton is an inline text action with animated hover/press color.
+func TextButton[V ui.StringValue](label V) ui.Element {
+	b := kit.Press(ui.ButtonBase().Label(label).Style(textButtonStyle))
+	return b.Children(func() {
+		ui.Text(label).Style(s.SingleLine(true), s.NoWrap(true))
+	})
 }

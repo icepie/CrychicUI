@@ -1,12 +1,14 @@
+//go:build crychic_legacy
+
 package overlay
 
 import (
 	"fmt"
 	"time"
 
-	"github.com/ELY-Open-Source/CrychicUI/kit"
-	"github.com/ELY-Open-Source/CrychicUI/sound"
-	"github.com/ELY-Open-Source/CrychicUI/typography"
+	"github.com/icepie/CrychicUI/kit"
+	"github.com/icepie/CrychicUI/sound"
+	"github.com/icepie/CrychicUI/typography"
 	"github.com/egoist/mygo/ui"
 )
 

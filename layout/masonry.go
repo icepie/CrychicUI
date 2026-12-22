@@ -1,9 +1,11 @@
+//go:build crychic_legacy
+
 package layout
 
 import (
 	"slices"
 
-	"github.com/ELY-Open-Source/CrychicUI/kit"
+	"github.com/icepie/CrychicUI/kit"
 	"github.com/egoist/mygo/ui"
 )
 

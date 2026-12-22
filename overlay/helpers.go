@@ -1,3 +1,5 @@
+//go:build crychic_legacy
+
 // Package overlay holds dialogs, sheets, popovers and menus.
 package overlay
 
@@ -5,9 +7,9 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/ELY-Open-Source/CrychicUI/feedback"
-	"github.com/ELY-Open-Source/CrychicUI/icon"
-	"github.com/ELY-Open-Source/CrychicUI/kit"
+	"github.com/icepie/CrychicUI/feedback"
+	"github.com/icepie/CrychicUI/icon"
+	"github.com/icepie/CrychicUI/kit"
 	"github.com/egoist/mygo/ui"
 )
 

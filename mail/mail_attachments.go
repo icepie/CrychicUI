@@ -1,3 +1,5 @@
+//go:build crychic_legacy
+
 package mail
 
 import (
@@ -6,7 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/ELY-Open-Source/CrychicUI/kit"
+	"github.com/icepie/CrychicUI/kit"
 	"github.com/egoist/mygo/ui"
 )
 

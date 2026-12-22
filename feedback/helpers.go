@@ -1,3 +1,5 @@
+//go:build crychic_legacy
+
 // Package feedback holds alerts, progress, loaders and states.
 package feedback
 
@@ -5,8 +7,8 @@ import (
 	"math"
 	"time"
 
-	"github.com/ELY-Open-Source/CrychicUI/icon"
-	"github.com/ELY-Open-Source/CrychicUI/kit"
+	"github.com/icepie/CrychicUI/icon"
+	"github.com/icepie/CrychicUI/kit"
 	"github.com/egoist/mygo/ui"
 )
 

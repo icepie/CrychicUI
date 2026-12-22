@@ -1,3 +1,5 @@
+//go:build crychic_legacy
+
 package chart
 
 import "github.com/egoist/mygo/ui"

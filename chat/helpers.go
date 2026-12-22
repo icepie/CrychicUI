@@ -1,3 +1,5 @@
+//go:build crychic_legacy
+
 // Package chat holds message bubbles, lists and composers.
 package chat
 
@@ -6,8 +8,8 @@ import (
 	"math"
 	"time"
 
-	"github.com/ELY-Open-Source/CrychicUI/icon"
-	"github.com/ELY-Open-Source/CrychicUI/kit"
+	"github.com/icepie/CrychicUI/icon"
+	"github.com/icepie/CrychicUI/kit"
 	"github.com/egoist/mygo/i18n"
 	"github.com/egoist/mygo/ui"
 )

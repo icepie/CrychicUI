@@ -2,66 +2,124 @@ package code
 
 import (
 	"strings"
-	"time"
 
-	"github.com/ELY-Open-Source/CrychicUI/kit"
+	"github.com/icepie/CrychicUI/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // TerminalOptions tune a Terminal.
 type TerminalOptions struct {
-	// Height of the view; zero gives the default.
+	// Height of the view; zero gives the default (240 DIPs).
 	Height float32
 	Prompt string
 }
 
-// Terminal shows output under a title bar and blinking prompt.
-func Terminal(c *ui.Context, label string, lines []string, o TerminalOptions) ui.Element {
+// Terminal shows log or command output under a dark chrome title bar with auto-follow scroll.
+func Terminal(label string, lines []string, o TerminalOptions) ui.Element {
 	if label == "" {
 		panic("code: Terminal needs a label")
 	}
-	def(&o.Prompt, "$")
-	t := c.Theme()
-	size("Terminal", &o.Height, t.Space(60))
-	bg, fg := inversePair(t)
-	root := ui.Column(c).FillWidth().Height(o.Height).Radius(t.Radius).Clip().Background(bg).TextColor(fg).
-		Shadow(0, 1, 3, 0, kit.Shade(0.06)).Role(ui.RoleGroup).Label(label)
-	state := ui.Local(root, "list", func() ui.ListState { return ui.ListState{FollowEnd: true, FollowAnimation: &ui.Smooth} })
-	seen := ui.Local(root, "seen", func() int { return len(lines) })
-	from := *seen
-	*seen = len(lines)
-	root.Children(func() {
-		termChrome(c, label, fg)
-		ui.List(c, state, len(lines)+1, func(i int) {
-			row := ui.Row(c).FillWidth().Padding(0, t.Space(3)).Gap(t.Space(1.5))
-			if *ui.Local(row, "fresh", func() bool { return i >= from }) {
-				kit.Arrive(row, ui.Pose{Y: t.Space(1), Fade: 1}, 0)
-			}
-			row.Children(func() {
-				if i < len(lines) {
-					termLine(c, o.Prompt, lines[i], fg)
-					return
-				}
-				ui.Text(c, o.Prompt).Font("monospace").FontSize(t.Rem(0.8)).Bold().TextColor(t.Success)
-				caret := ui.Box(c).Width(t.Space(2)).Height(t.Rem(1)).Background(fg)
-				ph := float64(caret.Loop("blink", time.Second, ui.Linear))
-				caret.Opacity(unit(ph < 0.6))
-			})
-		}).Grow(1).Justify(ui.End).Padding(t.Space(2), 0)
-	})
-	if len(lines) > from {
-		kit.Log("Terminal", "appended", "count", len(lines)-from)
+	if o.Prompt == "" {
+		o.Prompt = "$"
 	}
-	return root
-}
+	height := o.Height
+	if height <= 0 {
+		height = 240
+	}
 
-// termLine shows a command after a prompt, else output.
-func termLine(c *ui.Context, prompt, line string, fg ui.Color) {
-	t := c.Theme()
-	if cmd, ok := strings.CutPrefix(line, prompt+" "); ok {
-		ui.Text(c, prompt).Font("monospace").FontSize(t.Rem(0.8)).Bold().TextColor(t.Success).Shrink(0)
-		ui.Text(c, untab(cmd)).Font("monospace").FontSize(t.Rem(0.8)).Bold().Grow(1).MinWidth(0).Wrap()
-		return
-	}
-	ui.Text(c, untab(line)).Font("monospace").FontSize(t.Rem(0.8)).TextColor(fg.Alpha(0.78)).Grow(1).MinWidth(0).Wrap()
+	bg := s.Hex("#0d1117")
+	chromeBg := s.Hex("#161b22")
+	fg := s.Hex("#e6edf3")
+	mutedFg := s.Hex("#8b949e")
+	border := s.Hex("#30363d")
+
+	root := ui.Column().Role(ui.RoleGroup).Label(label).Style(
+		s.Width(s.Fill),
+		s.Height(height),
+		s.Radius(10),
+		s.Overflow(s.Clip),
+		s.Background(bg),
+		s.TextColor(fg),
+		s.BorderWidth(1),
+		s.BorderColor(border),
+		s.Shadow(s.BoxShadow{Y: 2, Blur: 8, Color: kit.Shade(0.14)}),
+	)
+	root.Children(func() {
+		// Terminal title bar chrome
+		ui.Row().Style(
+			s.Width(s.Fill),
+			s.Height(30),
+			s.Padding(0, 12),
+			s.Gap(6),
+			s.Align(s.Center),
+			s.Background(chromeBg),
+			s.BorderWidth(0, 0, 1, 0),
+			s.BorderColor(border),
+			s.Shrink(0),
+		).Children(func() {
+			ui.Box().Style(s.Width(9), s.Height(9), s.Radius(999), s.Background(s.Hex("#ff5f56")))
+			ui.Box().Style(s.Width(9), s.Height(9), s.Radius(999), s.Background(s.Hex("#ffbd2e")))
+			ui.Box().Style(s.Width(9), s.Height(9), s.Radius(999), s.Background(s.Hex("#27c93f")))
+			ui.Text(label).Style(
+				s.Margin(0, 0, 0, 6),
+				s.Font("monospace"),
+				s.FontSize(11),
+				s.TextColor(mutedFg),
+				s.SingleLine(true),
+			)
+		})
+
+		// Scrollable monospace log output
+		ui.ScrollView().FollowEnd().Style(
+			s.Width(s.Fill),
+			s.Grow(1),
+			s.MinHeight(0),
+			s.Padding(10, 12),
+			s.Gap(3),
+		).Children(func() {
+			for _, raw := range lines {
+				line := strings.ReplaceAll(raw, "\t", "    ")
+				ui.Row().Style(s.Width(s.Fill), s.Gap(6), s.Align(s.Start)).Children(func() {
+					if cmd, ok := strings.CutPrefix(line, o.Prompt+" "); ok {
+						ui.Text(o.Prompt).Style(
+							s.Font("monospace"),
+							s.FontSize(12),
+							s.FontWeight(s.Bold),
+							s.TextColor(s.Palette.Success),
+							s.Shrink(0),
+						)
+						ui.Text(cmd).Style(
+							s.Font("monospace"),
+							s.FontSize(12),
+							s.FontWeight(s.Semibold),
+							s.TextColor(fg),
+							s.Grow(1),
+							s.MinWidth(0),
+							s.Wrap(true),
+						)
+					} else {
+						ui.Text(line).Style(
+							s.Font("monospace"),
+							s.FontSize(12),
+							s.TextColor(fg.Alpha(0.86)),
+							s.Grow(1),
+							s.MinWidth(0),
+							s.Wrap(true),
+						)
+					}
+				})
+			}
+			ui.Row().Style(s.Width(s.Fill), s.Gap(6), s.Align(s.Center)).Children(func() {
+				ui.Text(o.Prompt).Style(
+					s.Font("monospace"),
+					s.FontSize(12),
+					s.FontWeight(s.Bold),
+					s.TextColor(s.Palette.Success),
+				)
+				ui.Box().Style(s.Width(7), s.Height(13), s.Background(fg.Alpha(0.75)))
+			})
+		})
+	})
+	return root
 }

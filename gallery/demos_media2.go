@@ -1,3 +1,5 @@
+//go:build crychic_legacy
+
 package gallery
 
 import (
@@ -5,8 +7,8 @@ import (
 	"slices"
 	"time"
 
-	"github.com/ELY-Open-Source/CrychicUI/button"
-	"github.com/ELY-Open-Source/CrychicUI/media"
+	"github.com/icepie/CrychicUI/button"
+	"github.com/icepie/CrychicUI/media"
 	"github.com/egoist/mygo/ui"
 )
 

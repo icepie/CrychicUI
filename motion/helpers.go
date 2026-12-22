@@ -1,3 +1,5 @@
+//go:build crychic_legacy
+
 // Package motion holds entrances, text effects, loops and pointer motion.
 package motion
 
@@ -5,7 +7,7 @@ import (
 	"math"
 	"time"
 
-	"github.com/ELY-Open-Source/CrychicUI/kit"
+	"github.com/icepie/CrychicUI/kit"
 	"github.com/egoist/mygo/ui"
 )
 

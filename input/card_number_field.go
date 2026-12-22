@@ -1,10 +1,12 @@
+//go:build crychic_legacy
+
 package input
 
 import (
 	"strconv"
 	"strings"
 
-	"github.com/ELY-Open-Source/CrychicUI/icon"
+	"github.com/icepie/CrychicUI/icon"
 	"github.com/egoist/mygo/ui"
 )
 

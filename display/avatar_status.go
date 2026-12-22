@@ -1,3 +1,5 @@
+//go:build crychic_legacy
+
 package display
 
 import "github.com/egoist/mygo/ui"

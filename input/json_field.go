@@ -1,10 +1,12 @@
+//go:build crychic_legacy
+
 package input
 
 import (
 	"encoding/json"
 	"strings"
 
-	"github.com/ELY-Open-Source/CrychicUI/kit"
+	"github.com/icepie/CrychicUI/kit"
 	"github.com/egoist/mygo/ui"
 )
 

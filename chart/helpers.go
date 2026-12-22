@@ -1,3 +1,5 @@
+//go:build crychic_legacy
+
 // Package chart draws data with MyGo's ui/chart.
 package chart
 
@@ -6,8 +8,8 @@ import (
 	"math"
 	"time"
 
-	"github.com/ELY-Open-Source/CrychicUI/kit"
-	"github.com/ELY-Open-Source/CrychicUI/sound"
+	"github.com/icepie/CrychicUI/kit"
+	"github.com/icepie/CrychicUI/sound"
 	"github.com/egoist/mygo/ui"
 	mc "github.com/egoist/mygo/ui/chart"
 )

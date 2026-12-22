@@ -1,3 +1,5 @@
+//go:build crychic_legacy
+
 package gallery
 
 import (
@@ -5,7 +7,7 @@ import (
 	"image"
 	stdcolor "image/color"
 
-	"github.com/ELY-Open-Source/CrychicUI/display"
+	"github.com/icepie/CrychicUI/display"
 	"github.com/egoist/mygo/ui"
 )
 

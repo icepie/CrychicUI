@@ -1,3 +1,5 @@
+//go:build crychic_legacy
+
 package content
 
 import (
@@ -8,7 +10,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/ELY-Open-Source/CrychicUI/kit"
+	"github.com/icepie/CrychicUI/kit"
 	"github.com/egoist/mygo/ui"
 )
 
