@@ -1,11 +1,25 @@
-//go:build crychic_legacy
-
 package feedback
 
-import "github.com/egoist/mygo/ui"
+import (
+	"time"
+
+	s "github.com/egoist/mygo/style"
+	"github.com/egoist/mygo/ui"
+)
 
 // Skeleton is a placeholder block with a moving sheen.
-func Skeleton(c *ui.Context) ui.Element {
+func Skeleton() ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	return sheen(c, ui.Box(c).FillWidth().Height(t.Space(4)), t.Radius)
+	p := ui.Loop(1600*time.Millisecond, ui.Linear)
+	return ui.Box().Style(
+		s.Width(s.Fill),
+		s.Height(t.Space(4)),
+		s.Radius(t.Radius),
+		s.Overflow(s.Clip),
+		s.Background(func() s.Color {
+			alpha := float32(0.45 + 0.3*p.Get())
+			return s.Palette.SurfaceHover.Alpha(alpha)
+		}),
+	)
 }

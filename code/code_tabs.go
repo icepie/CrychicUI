@@ -1,14 +1,15 @@
-//go:build crychic_legacy
-
 package code
 
 import (
 	"fmt"
+	"path"
+	"strings"
 
+	s "github.com/egoist/mygo/style"
+	"github.com/egoist/mygo/ui"
 	"github.com/icepie/CrychicUI/icon"
 	"github.com/icepie/CrychicUI/kit"
 	"github.com/icepie/CrychicUI/sound"
-	"github.com/egoist/mygo/ui"
 )
 
 // CodeFile is one tab of a CodeTabs view.
@@ -17,7 +18,7 @@ type CodeFile struct {
 }
 
 // CodeTabs shows files as tabs over numbered code.
-func CodeTabs(c *ui.Context, files []CodeFile, current *int) ui.Element {
+func CodeTabs(files []CodeFile, current *int) ui.Element {
 	if len(files) == 0 || current == nil || *current < 0 || *current >= len(files) {
 		panic(fmt.Sprintf("code: CodeTabs needs files and a tab, got %d of %d", deref(current), len(files)))
 	}
@@ -28,43 +29,69 @@ func CodeTabs(c *ui.Context, files []CodeFile, current *int) ui.Element {
 		}
 		seen[f.Name] = true
 	}
+	c := ui.Current()
 	t := c.Theme()
-	root := ui.Column(c).FillWidth().Radius(t.Radius).Background(t.Surface).Border(1, t.Border).Clip().Role(ui.RoleGroup)
+	cur := ui.NewSignal(*current)
+	root := ui.Column().Style(
+		s.Width(s.Fill),
+		s.Radius(t.Radius),
+		s.Background(s.Palette.Surface),
+		s.BorderWidth(1),
+		s.BorderColor(s.Palette.Border),
+		s.Overflow(s.Clip),
+	).Role(ui.RoleGroup)
 	root.Children(func() {
-		// The strip scrolls: tabs keep whole names.
-		ui.ScrollHorizontal(c).FillWidth().Background(t.SurfaceHover).BorderWidth(0, 0, 1, 0).BorderColor(t.Border).
-			FocusGroup(ui.Horizontal).Role(ui.RoleTabList).Children(func() {
-			for i, f := range files {
-				c.Key(f.Name)
-				on := i == *current
-				b := kit.Press(ui.ButtonBase(c).Label(f.Name).Padding(t.Space(2), t.Space(3)).Checked(on).Role(ui.RoleTab))
-				bg := t.SurfaceHover.Mix(t.Surface, unit(on))
-				b.Background(b.AnimateColor("bg", bg, ui.Snappy))
-				b.TextColor(b.AnimateColor("ink", t.TextMuted.Mix(t.Text, unit(on || b.Hovered())), ui.Snappy))
-				line := b.AnimateTo("line", unit(on), ui.Snappy)
-				b.Draw(func(p *ui.Painter, r ui.Rect) {
-					if line > 0 {
-						w := r.W * line
-						p.Fill(ui.Rect{X: r.X + (r.W-w)/2, Y: r.Y + r.H - 2, W: w, H: 2}, t.Accent, 0)
-					}
-				})
+		ui.ScrollView().Style(
+			s.Direction(s.Horizontal),
+			s.Width(s.Fill),
+			s.Background(s.Palette.SurfaceHover),
+			s.BorderWidth(0, 0, 1, 0),
+			s.BorderColor(s.Palette.Border),
+		).FocusGroup(ui.Horizontal).Role(ui.RoleTabList).Children(func() {
+			for i, file := range files {
+				idx, f := i, file
+				b := kit.Press(ui.ButtonBase().Key(f.Name).Label(f.Name).Style(
+					s.Padding(t.Space(2), t.Space(3)),
+					ui.Animate(&ui.Transition{Animation: ui.Snappy, Colors: true}),
+					s.Background(func() s.Color {
+						if cur.Get() == idx {
+							return s.Palette.Surface
+						}
+						return s.Palette.SurfaceHover
+					}),
+					s.TextColor(func() s.Color {
+						if cur.Get() == idx {
+							return s.Palette.Text
+						}
+						return s.Palette.TextMuted
+					}),
+					s.Hover(s.TextColor(s.Palette.Text)),
+				)).Checked(func() bool { return cur.Get() == idx }).Role(ui.RoleTab)
 				b.Children(func() {
-					ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-						ui.Icon(c, icon.Must(glyphFor(f.Name))).Size(14, 14).Shrink(0)
-						ui.Text(c, f.Name).Font("monospace").FontSize(t.Rem(0.8)).Shrink(0)
+					ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
+						ui.Icon(icon.Must(glyphFor(f.Name))).Style(s.Width(14), s.Height(14), s.NoShrink(true))
+						ui.Text(f.Name).Style(s.Font("monospace"), s.FontSize(t.Rem(0.8)), s.NoShrink(true))
 					})
 				})
-				if b.Clicked() && !on {
-					*current = i
-					root.SetChanged()
-					sound.Play(sound.Select)
-					kit.Log("CodeTabs", "selected", "index", i)
-				}
+				b.OnClick(func() {
+					if cur.Get() != idx {
+						*current = idx
+						cur.Set(idx)
+						root.SetChanged()
+						sound.Play(sound.Select)
+						kit.Log("CodeTabs", "selected", "index", idx)
+					}
+				})
 			}
 		})
-		f := files[*current]
-		body := ui.Column(c).FillWidth().Key("body." + f.Name)
-		kit.Arrive(body, ui.Pose{Y: t.Space(1), Fade: 1}, 0).Children(func() { codeBody(c, f.Lang, f.Code, true, nil, nil) })
+		ui.Dynamic(func() {
+			f := files[cur.Get()]
+			ui.Column().Key("body." + f.Name).Style(s.Width(s.Fill), s.Padding(t.Space(3)), kit.Enter).Children(func() {
+				ui.ScrollView().Style(s.Width(s.Fill), s.MaxHeight(420)).Children(func() {
+					ui.Text(f.Code).Style(s.Font("monospace"), s.FontSize(t.Rem(0.82)), s.Width(s.Fill), s.Wrap(true))
+				})
+			})
+		})
 	})
 	return root
 }
@@ -74,4 +101,14 @@ func deref(p *int) int {
 		return -1
 	}
 	return *p
+}
+
+func glyphFor(name string) string {
+	switch strings.ToLower(path.Ext(name)) {
+	case ".go", ".js", ".ts", ".py", ".rs", ".c", ".css", ".html", ".json", ".toml", ".yaml", ".yml":
+		return "file-code"
+	case ".md", ".txt":
+		return "file-text"
+	}
+	return "file"
 }
