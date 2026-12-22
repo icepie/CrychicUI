@@ -1,27 +1,29 @@
-//go:build crychic_legacy
-
 package choice
 
 import (
+	s "github.com/egoist/mygo/style"
+	"github.com/egoist/mygo/ui"
 	"github.com/icepie/CrychicUI/kit"
 	"github.com/icepie/CrychicUI/sound"
-	"github.com/egoist/mygo/ui"
 )
 
 // Check is a check box whose mark draws in.
-func Check(c *ui.Context, label string, checked *bool) ui.Element {
+func Check(label string, checked *bool) ui.Element {
+	c := ui.Current()
 	if checked == nil || label == "" {
 		panic("choice: " + who("Check", label) + " needs a label and state")
 	}
 	t := c.Theme()
-	root := ui.CheckboxBase(c, checked).Label(label).Gap(t.Space(2))
-	on := *checked
+	sig := ui.NewSignal(*checked)
+	root := ui.CheckboxBase(sig).Label(label).Style(s.Gap(t.Space(2)))
 	root.Children(func() {
-		box(c, root, on, false)
-		ui.Text(c, label)
+		box(sig.Get)
+		ui.Text(label)
 	})
-	if kit.Changed(root, sound.Toggle) {
+	root.OnChange(func() {
+		*checked = sig.Get()
+		sound.Play(sound.Toggle)
 		kit.Log("Check", "toggled", "on", *checked)
-	}
+	})
 	return root
 }

@@ -1,5 +1,3 @@
-//go:build crychic_legacy
-
 // Package files holds file management components.
 package files
 
@@ -10,10 +8,10 @@ import (
 	"strings"
 	"time"
 
+	"github.com/egoist/mygo/style"
+	"github.com/egoist/mygo/ui"
 	"github.com/icepie/CrychicUI/icon"
 	"github.com/icepie/CrychicUI/kit"
-	"github.com/icepie/CrychicUI/typography"
-	"github.com/egoist/mygo/ui"
 )
 
 // FileItem describes one file or folder.
@@ -92,7 +90,7 @@ func itemGlyph(f FileItem) string {
 }
 
 // kindInk is the theme color of a file's kind.
-func kindInk(t *ui.Theme, f FileItem) ui.Color {
+func kindInk(t *ui.Theme, f FileItem) style.Color {
 	switch itemGlyph(f) {
 	case "folder", "file-archive":
 		return t.Warning
@@ -110,20 +108,20 @@ func kindInk(t *ui.Theme, f FileItem) ui.Color {
 }
 
 // fileTile is a tinted square holding a file's icon.
-func fileTile(c *ui.Context, f FileItem, side float32) ui.Element {
+func fileTile(f FileItem, side float32) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
 	ink := kindInk(t, f)
-	tile := ui.Box(c).Size(side, side).Shrink(0).Center().Radius(t.Radius).Background(ink.Alpha(0.14)).TextColor(ink)
+	// TODO(mygo 1.0): .Background(ink.Alpha(0.14)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	tile := ui.Box().Style(style.Width(side), style.Height(side), style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius), style.Background(ink.Alpha(0.14)), style.TextColor(ink))
 	return tile.Children(func() {
-		ui.Icon(c, icon.Must(itemGlyph(f))).Size(side/2, side/2).ContentTransition(ui.ContentTransition{})
+		ui.Icon(icon.Must(itemGlyph(f))).Style(style.Width(side/2), style.Height(side/2)).ContentTransition(ui.ContentTransition{})
 	})
 }
 
 // shortDate is the default date format of file rows.
 func shortDate(t time.Time) string { return t.Format("Jan 2, 2006") }
-
-// rowExit fades a row out; kit.Stagger brings rows in.
-var rowExit = ui.ElementTransition{Duration: 160 * time.Millisecond, Exit: &ui.Motion{}}
 
 // fileKey is a file's identity: its folder and name.
 func fileKey(f FileItem) string { return fmt.Sprintf("%q %q", f.Path, f.Name) }
@@ -139,19 +137,16 @@ func unique(component, label string, list []FileItem) {
 	}
 }
 
-func sizeText(c *ui.Context, size int64) ui.Element {
-	return typography.Bytes(c, size).FontSize(c.Theme().Rem(0.8)).TextColor(c.Theme().TextMuted)
-}
-
-func progressBar(c *ui.Context, value float64, color ui.Color) ui.Element {
+func progressBar(value float64, color style.Color) ui.Element {
+	c := ui.Current()
 	if value < 0 || value > 1 || math.IsNaN(value) || math.IsInf(value, 0) {
 		panic("files: progress must be in [0,1]")
 	}
 	t := c.Theme()
-	bar := ui.Box(c).FillWidth().Height(t.Space(1)).Radius(999).Clip().Background(t.SurfaceHover)
-	w := bar.AnimateTo("progress", float32(value), ui.Smooth)
+	w := ui.AnimateTo(func() float32 { return float32(value) }, ui.Smooth)
+	bar := ui.Box().Style(style.Width(style.Fill), style.Height(t.Space(1)), style.Radius(999), style.Overflow(style.Clip), style.Background(style.Palette.SurfaceHover))
 	bar.Draw(kit.Inside(999, func(p *ui.Painter, r ui.Rect) {
-		p.Fill(ui.Rect{X: r.X, Y: r.Y, W: r.W * w, H: r.H}, color, 999)
+		p.Fill(ui.Rect{X: r.X, Y: r.Y, W: r.W * w.Get(), H: r.H}, color, 999)
 	}))
 	return bar
 }

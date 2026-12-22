@@ -1,62 +1,88 @@
-//go:build crychic_legacy
-
 package choice
 
 import (
 	"time"
 
+	s "github.com/egoist/mygo/style"
+	"github.com/egoist/mygo/ui"
 	"github.com/icepie/CrychicUI/icon"
 	"github.com/icepie/CrychicUI/kit"
-	"github.com/egoist/mygo/ui"
 )
 
 var quick = ui.Animation{Duration: 120 * time.Millisecond}
 
 // trigger styles a button that opens a popup below it.
-func trigger(c *ui.Context, b ui.Element, open bool, content func()) ui.Element {
+func trigger(b ui.Element, open func() bool, content func()) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	face := t.Surface
-	switch {
-	case b.Pressed():
-		face = t.SurfacePressed
-	case b.Hovered():
-		face = t.SurfaceHover
-	}
-	b.Justify(ui.SpaceBetween).MinWidth(t.Space(35)).Gap(t.Space(2)).Padding(t.Space(1.5), t.Space(3)).Radius(t.Radius).
-		Background(b.AnimateColor("face", face, quick)).Border(1, t.Border)
+	b.Style(
+		s.Justify(s.SpaceBetween),
+		s.MinWidth(t.Space(35)),
+		s.Gap(t.Space(2)),
+		s.Padding(t.Space(1.5), t.Space(3)),
+		s.Radius(t.Radius),
+		s.BorderWidth(1),
+		s.BorderColor(s.Palette.Border),
+		ui.Animate(&ui.Transition{Animation: quick, Colors: true}),
+		s.Background(s.Palette.Surface),
+		s.Hover(s.Background(s.Palette.SurfaceHover)),
+		s.Pressed(s.Background(s.Palette.SurfacePressed)),
+	)
+	turn := ui.AnimateTo(func() float32 { return 180 * unit(open()) }, ui.Snappy)
 	return b.Children(func() {
 		content()
-		chevron := ui.Icon(c, icon.Must("chevron-down")).Size(16, 16).TextColor(t.TextMuted)
-		chevron.Rotate(chevron.AnimateTo("turn", 180*unit(open), ui.Snappy))
+		ui.Icon(icon.Must("chevron-down")).Style(
+			s.Width(16),
+			s.Height(16),
+			s.TextColor(s.Palette.TextMuted),
+			s.Rotate(turn.Get),
+		)
 	})
 }
 
 // panel styles a popup panel that scales in.
-func panel(c *ui.Context, p ui.Element) ui.Element {
+func panel(p ui.Element) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	p.Margin(t.Space(1), 0, 0, 0).Padding(t.Space(1)).Radius(t.Radius+2).Background(t.Background).Border(1, t.Border).
-		Shadow(0, 6, 20, 0, kit.Shade(0.18))
-	return kit.Arrive(p, ui.Pose{Y: -4, Scale: 0.96, Fade: 1}, 0)
+	return p.Style(
+		s.Margin(t.Space(1), 0, 0, 0),
+		s.Padding(t.Space(1)),
+		s.Radius(t.Radius+2),
+		s.Background(s.Palette.Background),
+		s.BorderWidth(1),
+		s.BorderColor(s.Palette.Border),
+		s.Shadow(s.BoxShadow{X: 0, Y: 6, Blur: 20, Spread: 0, Color: kit.Shade(0.18)}),
+		kit.Pop,
+	)
 }
 
 // optionList bounds a popup's options and scrolls the rest.
-func optionList(c *ui.Context, fn func()) ui.Element {
-	return ui.Scroll(c).FillWidth().MaxHeight(c.Theme().Space(72)).Children(fn)
+func optionList(fn func()) ui.Element {
+	c := ui.Current()
+	return ui.ScrollView().Style(s.Width(s.Fill), s.MaxHeight(c.Theme().Space(72))).Children(fn)
 }
 
 // entry styles a popup row whose check pops in.
-func entry(c *ui.Context, item ui.Element, label string, chosen, hot bool) ui.Element {
+func entry(item ui.Element, label string, chosen func() bool) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	bg, fg := ui.Color{}, t.Text
-	if hot {
-		bg, fg = t.Accent, t.AccentText
-	}
-	item.Gap(t.Space(2)).Padding(t.Space(1.5), t.Space(2.5)).Radius(t.Radius).
-		Background(item.AnimateColor("bg", bg, quick)).TextColor(fg)
+	item.Style(
+		s.Gap(t.Space(2)),
+		s.Padding(t.Space(1.5), t.Space(2.5)),
+		s.Radius(t.Radius),
+		ui.Animate(&ui.Transition{Animation: quick, Colors: true}),
+		s.Background(s.Transparent),
+		s.TextColor(s.Palette.Text),
+		s.Hover(s.Background(s.Palette.Accent), s.TextColor(s.Palette.AccentText)),
+	)
+	k := ui.AnimateTo(func() float32 { return unit(chosen()) }, ui.Bouncy)
 	return item.Children(func() {
-		ui.Text(c, label).SingleLine().Grow(1)
-		check := ui.Icon(c, icon.Must("check")).Size(16, 16)
-		k := check.AnimateTo("on", unit(chosen), ui.Bouncy)
-		check.Scale(k, k).Opacity(min(max(k, 0), 1))
+		ui.Text(label).Style(s.SingleLine(true), s.Grow(1))
+		ui.Icon(icon.Must("check")).Style(
+			s.Width(16),
+			s.Height(16),
+			s.Scale(k.Get),
+			s.Opacity(func() float32 { return min(max(k.Get(), 0), 1) }),
+		)
 	})
 }

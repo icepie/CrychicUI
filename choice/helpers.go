@@ -1,5 +1,3 @@
-//go:build crychic_legacy
-
 package choice
 
 import (
@@ -8,8 +6,9 @@ import (
 	"slices"
 	"time"
 
-	"github.com/icepie/CrychicUI/kit"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
+	"github.com/icepie/CrychicUI/kit"
 )
 
 var drawIn = ui.Animation{Duration: 160 * time.Millisecond}
@@ -23,23 +22,38 @@ func unit(on bool) float32 {
 }
 
 // box is a check box whose mark strokes in.
-func box(c *ui.Context, row ui.Element, on, mixed bool) ui.Element {
+func box(on func() bool) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	b := ui.Box(c).Size(t.Space(4), t.Space(4)).Radius(t.Space(1)).Shrink(0)
-	fill, edge := t.Background, t.Border.Mix(t.Text, 0.25)
-	if on || mixed {
-		fill, edge = t.Accent, t.Accent
-	} else if row.Hovered() {
-		edge = t.Accent
-	}
-	b.Background(b.AnimateColor("fill", fill, ui.Snappy)).Border(1, b.AnimateColor("edge", edge, ui.Snappy))
-	drawn := b.AnimateTo("mark", unit(on || mixed), drawIn)
-	dash := b.AnimateTo("dash", unit(mixed), ui.Snappy)
-	return b.DrawOver(func(p *ui.Painter, r ui.Rect) { mark(p, r, drawn, dash, t.Space(0.5), t.AccentText) })
+	hovered := ui.NewSignal(false)
+	b := ui.Box().Style(
+		style.Width(t.Space(4)),
+		style.Height(t.Space(4)),
+		style.Radius(t.Space(1)),
+		style.NoShrink(true),
+		style.BorderWidth(1),
+		ui.Animate(&ui.Transition{Animation: ui.Snappy, Colors: true}),
+		style.Background(func() style.Color {
+			if on() {
+				return style.Palette.Accent
+			}
+			return style.Palette.Background
+		}),
+		style.BorderColor(func() style.Color {
+			if on() || hovered.Get() {
+				return style.Palette.Accent
+			}
+			return t.Border.Mix(t.Text, 0.25)
+		}),
+	).OnHover(hovered.Set)
+	drawn := ui.AnimateTo(func() float32 { return unit(on()) }, drawIn)
+	return b.DrawOver(func(p *ui.Painter, r ui.Rect) {
+		mark(p, r, drawn.Get(), 0, t.Space(0.5), style.Palette.AccentText)
+	})
 }
 
 // mark strokes a check, part drawn, morphed toward a dash.
-func mark(p *ui.Painter, r ui.Rect, drawn, dash, width float32, col ui.Color) {
+func mark(p *ui.Painter, r ui.Rect, drawn, dash, width float32, col style.Color) {
 	if drawn <= 0 {
 		return
 	}
@@ -71,35 +85,38 @@ func along(a, b [2]float32, f float32) [2]float32 {
 	return [2]float32{a[0] + (b[0]-a[0])*f, a[1] + (b[1]-a[1])*f}
 }
 
-// dot is a radio circle whose center springs in.
-func dot(c *ui.Context, row ui.Element, on bool) ui.Element {
-	t := c.Theme()
-	d := ui.Box(c).Size(t.Space(4), t.Space(4)).Radius(t.Space(2)).Shrink(0)
-	fill, edge := t.Background, t.Border.Mix(t.Text, 0.25)
-	if on {
-		fill, edge = t.Accent, t.Accent
-	} else if row.Hovered() {
-		edge = t.Accent
-	}
-	d.Background(d.AnimateColor("fill", fill, ui.Snappy)).Border(1, d.AnimateColor("edge", edge, ui.Snappy))
-	k := d.AnimateTo("dot", unit(on), ui.Bouncy)
-	return d.DrawOver(func(p *ui.Painter, r ui.Rect) {
-		s := t.Space(1.5) * max(k, 0)
-		p.Fill(ui.Rect{X: r.X + (r.W-s)/2, Y: r.Y + (r.H-s)/2, W: s, H: s}, t.AccentText, s/2)
-	})
-}
-
 // track is a switch track whose knob springs across.
-func track(c *ui.Context, on bool) ui.Element {
+func track(on func() bool) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
 	w, h, in := t.Space(9), t.Space(5), t.Space(0.5)
-	tr := ui.Box(c).Size(w, h).Radius(h / 2).Shrink(0)
 	off := t.Border.Mix(t.Text, 0.15)
-	tr.Background(tr.AnimateColor("track", off.Mix(t.Accent, unit(on)), ui.Snappy))
+	tr := ui.Box().Style(
+		style.Width(w),
+		style.Height(h),
+		style.Radius(h/2),
+		style.NoShrink(true),
+		ui.Animate(&ui.Transition{Animation: ui.Snappy, Colors: true}),
+		style.Background(func() style.Color {
+			if on() {
+				return t.Accent
+			}
+			return off
+		}),
+	)
+	x := ui.AnimateTo(func() float32 { return (w - h) * unit(on()) }, ui.Snappy)
 	return tr.Children(func() {
-		knob := ui.Box(c).Absolute().Top(in).Left(in).Size(h-2*in, h-2*in).Radius(h).Background(t.AccentText).
-			Shadow(0, 1, 3, 0, kit.Shade(0.25))
-		knob.Translate(knob.AnimateTo("x", (w-h)*unit(on), ui.Snappy), 0)
+		ui.Box().Style(
+			style.Position(style.Absolute),
+			style.Top(in),
+			style.Left(in),
+			style.Width(h-2*in),
+			style.Height(h-2*in),
+			style.Radius(h),
+			style.Background(style.Palette.AccentText),
+			style.Shadow(style.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: kit.Shade(0.25)}),
+			style.X(x.Get),
+		)
 	})
 }
 
@@ -116,24 +133,4 @@ func distinct(component string, items []string) {
 			panic("choice: " + component + " needs distinct, non-empty items")
 		}
 	}
-}
-
-// subset panics unless selected holds distinct items.
-func subset(component string, items []string, selected *[]string) {
-	if selected == nil {
-		panic("choice: " + component + " needs a selection")
-	}
-	for i, s := range *selected {
-		if !slices.Contains(items, s) || slices.Contains((*selected)[:i], s) {
-			panic("choice: " + component + " selection holds an unknown or repeated item")
-		}
-	}
-}
-
-// flip adds item when absent and removes it when present.
-func flip(items []string, item string) []string {
-	if i := slices.Index(items, item); i >= 0 {
-		return slices.Delete(slices.Clone(items), i, i+1)
-	}
-	return append(slices.Clone(items), item)
 }

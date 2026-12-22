@@ -1,18 +1,16 @@
-//go:build crychic_legacy
-
 package typography
 
 import (
-	"github.com/icepie/CrychicUI/kit"
 	"github.com/egoist/mygo/i18n"
 	"github.com/egoist/mygo/ui"
+	"github.com/icepie/CrychicUI/kit"
 )
 
 // Money shows a currency code and two decimals.
-func Money(c *ui.Context, amount float64, currency string) ui.Element {
+func Money(amount float64, currency string) ui.Element {
 	if !finiteNumber(amount) || currency == "" {
 		panic("typography: Money needs a finite amount and currency")
 	}
-	text := i18n.FormatNumber(formatLocale(c), amount, i18n.NumberOptions{MinFractionDigits: 2, MaxFractionDigits: 2})
-	return kit.Numeric(c, currency+" "+text)
+	text := i18n.FormatNumber(formatLocale(), amount, i18n.NumberOptions{MinFractionDigits: 2, MaxFractionDigits: 2})
+	return kit.Numeric(currency + " " + text)
 }

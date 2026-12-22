@@ -1,15 +1,14 @@
-//go:build crychic_legacy
-
 package agent
 
 import (
 	"fmt"
 
+	s "github.com/egoist/mygo/style"
+	"github.com/egoist/mygo/ui"
 	"github.com/icepie/CrychicUI/icon"
 	"github.com/icepie/CrychicUI/kit"
 	"github.com/icepie/CrychicUI/layout"
 	"github.com/icepie/CrychicUI/sound"
-	"github.com/egoist/mygo/ui"
 )
 
 // ToolCallOptions word the states and the input heading.
@@ -18,7 +17,8 @@ type ToolCallOptions struct {
 }
 
 // ToolCall shows a tool name, arguments and status; it expands.
-func ToolCall(c *ui.Context, name, args string, state StepState, open *bool, o ToolCallOptions) ui.Element {
+func ToolCall(name, args string, state StepState, open *bool, o ToolCallOptions) ui.Element {
+	c := ui.Current()
 	if name == "" || open == nil || state > StepFailed {
 		panic(fmt.Sprintf("agent: ToolCall %q needs a name, open and a known state, got %d", name, state))
 	}
@@ -28,38 +28,53 @@ func ToolCall(c *ui.Context, name, args string, state StepState, open *bool, o T
 	def(&o.Failed, "Failed")
 	def(&o.Input, "Input")
 	t := c.Theme()
-	root := ui.Column(c).FillWidth().Radius(t.Radius).Background(t.Background).Border(1, t.Border).Clip()
+	openSig := ui.NewSignal(*open)
+	turn := ui.AnimateTo(func() float32 { return unit(openSig.Get()) }, ui.Snappy)
+	root := ui.Column().Style(s.Width(s.Fill), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Overflow(s.Clip))
 	var head ui.Element
 	root.Children(func() {
-		head = ui.ButtonBase(c).Label(name).Row().FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).
-			Padding(t.Space(2), t.Space(3)).Checked(*open)
-		head.Background(head.AnimateColor("bg", t.SurfaceHover.Alpha(unit(head.Hovered())), ui.Snappy))
+		head = ui.ButtonBase().Label(name).Style(
+			s.Direction(s.Horizontal),
+			s.Width(s.Fill),
+			s.Gap(t.Space(2)),
+			s.Align(s.Center),
+			s.Padding(t.Space(2), t.Space(3)),
+			ui.Animate(&ui.Transition{Animation: ui.Snappy, Colors: true}),
+			s.Background(s.Transparent),
+			s.Hover(s.Background(s.Palette.SurfaceHover)),
+		).Checked(openSig.Get)
 		head.Children(func() {
-			mark(c, state)
-			ui.Icon(c, icon.Must("wrench")).Size(16, 16).TextColor(t.TextMuted)
-			ui.Text(c, name).Bold().Font("monospace").FontSize(t.Rem(0.85)).Shrink(0).SingleLine()
-			kit.Muted(c, args).Font("monospace").FontSize(t.Rem(0.8)).Grow(1).SingleLine()
-			stateBadge(c, state, o.Pending, o.Running, o.Done, o.Failed)
-			ch := ui.Icon(c, icon.Must("chevron-down")).Size(16, 16).TextColor(t.TextMuted)
-			ch.Rotate(180 * ch.AnimateTo("turn", unit(*open), ui.Snappy))
+			mark(state)
+			ui.Icon(icon.Must("wrench")).Style(s.Width(16), s.Height(16), s.TextColor(s.Palette.TextMuted))
+			ui.Text(name).Style(s.FontWeight(s.Bold), s.Font("monospace"), s.FontSize(t.Rem(0.85)), s.NoShrink(true), s.SingleLine(true))
+			kit.Muted(args).Style(s.Font("monospace"), s.FontSize(t.Rem(0.8)), s.Grow(1), s.SingleLine(true))
+			stateBadge(state, o.Pending, o.Running, o.Done, o.Failed)
+			ui.Icon(icon.Must("chevron-down")).Style(
+				s.Width(16),
+				s.Height(16),
+				s.TextColor(s.Palette.TextMuted),
+				s.Rotate(func() float32 { return 180 * turn.Get() }),
+			)
 		})
-		layout.Collapse(c, *open, func() {
-			ui.Column(c).FillWidth().Gap(t.Space(1.5)).Padding(t.Space(2), t.Space(3), t.Space(3)).Children(func() {
-				kit.Muted(c, o.Input).FontSize(t.Rem(0.7)).Bold()
-				text := args
-				if text == "" {
-					text = "{}"
-				}
-				ui.Text(c, text).Font("monospace").FontSize(t.Rem(0.8)).FillWidth().Wrap().Padding(t.Space(2)).
-					Radius(t.Radius).Background(t.Surface)
+		ui.Show(openSig.Get, func() {
+			layout.Collapse(true, func() {
+				ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Padding(t.Space(2), t.Space(3), t.Space(3))).Children(func() {
+					kit.Muted(o.Input).Style(s.FontSize(t.Rem(0.7)), s.FontWeight(s.Bold))
+					text := args
+					if text == "" {
+						text = "{}"
+					}
+					ui.Text(text).Style(s.Font("monospace"), s.FontSize(t.Rem(0.8)), s.Width(s.Fill), s.Padding(t.Space(2)), s.Radius(t.Radius), s.Background(s.Palette.Surface))
+				})
 			})
 		})
 	})
-	if head.Clicked() {
-		*open = !*open
-		root.SetChanged()
+	head.OnClick(func() {
+		next := !openSig.Get()
+		*open = next
+		openSig.Set(next)
 		sound.Play(sound.Toggle)
-		kit.Log("ToolCall", "open", *open)
-	}
+		kit.Log("ToolCall", "open", next)
+	})
 	return root
 }

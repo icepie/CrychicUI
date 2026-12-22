@@ -1,37 +1,49 @@
-//go:build crychic_legacy
-
 package form
 
 import (
+	s "github.com/egoist/mygo/style"
+	"github.com/egoist/mygo/ui"
 	"github.com/icepie/CrychicUI/icon"
 	"github.com/icepie/CrychicUI/kit"
 	"github.com/icepie/CrychicUI/sound"
-	"github.com/egoist/mygo/ui"
 )
 
 // HelpPopover is a "?" button opening help in a popover.
-func HelpPopover(c *ui.Context, label, help string) ui.Element {
+func HelpPopover(label, help string) ui.Element {
+	c := ui.Current()
 	if label == "" || help == "" {
 		panic("form: HelpPopover needs a label and help")
 	}
 	t := c.Theme()
-	b := kit.Press(ui.ButtonBase(c).Label(label).Size(t.Space(6), t.Space(6)).Shrink(0).Center().Radius(999))
-	open := ui.Local(b, "open", func() bool { return false })
-	ink := t.TextMuted
-	if *open || b.Hovered() {
-		ink = t.Accent
-	}
-	b.TextColor(b.AnimateColor("ink", ink, ui.Snappy)).Expanded(*open).Children(func() {
-		ui.Icon(c, icon.Must("circle-question-mark")).Size(16, 16)
+	open := ui.NewSignal(false)
+	b := kit.Press(ui.ButtonBase().Label(label).Style(
+		s.Width(t.Space(6)),
+		s.Height(t.Space(6)),
+		s.NoShrink(true),
+		s.Align(s.Center),
+		s.Justify(s.Center),
+		s.Radius(999),
+		ui.Animate(&ui.Transition{Animation: ui.Snappy, Colors: true}),
+		s.TextColor(func() s.Color {
+			if open.Get() {
+				return s.Palette.Accent
+			}
+			return s.Palette.TextMuted
+		}),
+		s.Hover(s.TextColor(s.Palette.Accent)),
+	)).Expanded(open.Get).Children(func() {
+		ui.Icon(icon.Must("circle-question-mark")).Style(s.Width(16), s.Height(16))
 	})
-	if b.Clicked() {
-		if *open = !*open; *open {
+	b.OnClick(func() {
+		next := !open.Get()
+		open.Set(next)
+		if next {
 			sound.Play(sound.Open)
 			kit.Log("HelpPopover", "open")
 		}
-	}
-	ui.Popover(c, b, open, func() {
-		ui.Text(c, help).MaxWidth(t.Rem(18))
+	})
+	ui.Popover(b, open, func(ui.Element) {
+		ui.Text(help).Style(s.MaxWidth(t.Rem(18)))
 	})
 	return b
 }

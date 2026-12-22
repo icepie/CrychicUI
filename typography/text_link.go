@@ -1,45 +1,54 @@
-//go:build crychic_legacy
-
 package typography
 
 import (
+	s "github.com/egoist/mygo/style"
+	"github.com/egoist/mygo/ui"
 	"github.com/icepie/CrychicUI/icon"
 	"github.com/icepie/CrychicUI/kit"
 	"github.com/icepie/CrychicUI/sound"
-	"github.com/egoist/mygo/ui"
 )
 
 // link builds a text link with an animated underline.
-func link(c *ui.Context, label, url string, external bool) ui.Element {
+func link(label, url string, external bool) ui.Element {
+	c := ui.Current()
 	if label == "" || url == "" {
 		panic("typography: link needs a label and URL")
 	}
 	t := c.Theme()
-	root := ui.ButtonBase(c).Role(ui.RoleLink).AlignSelf(ui.Start).Gap(t.Space(1)).TextColor(t.Accent)
-	target := float32(0)
-	if root.Hovered() {
-		target = 1
-	}
-	hover := root.AnimateTo("hover", target, ui.Snappy)
+	hovered := ui.NewSignal(false)
+	hover := ui.AnimateTo(func() float32 {
+		if hovered.Get() {
+			return 1
+		}
+		return 0
+	}, ui.Snappy)
+	root := ui.ButtonBase().Role(ui.RoleLink).Style(
+		s.AlignSelf(s.Start),
+		s.Gap(t.Space(1)),
+		s.TextColor(s.Palette.Accent),
+	).OnHover(hovered.Set)
 	root.DrawOver(func(p *ui.Painter, r ui.Rect) {
-		if hover > 0 {
-			p.Fill(ui.Rect{X: r.X, Y: r.Y + r.H - 1, W: r.W * hover, H: 1}, t.Accent, 0)
+		if v := hover.Get(); v > 0 {
+			p.Fill(ui.Rect{X: r.X, Y: r.Y + r.H - 1, W: r.W * v, H: 1}, s.Palette.Accent, 0)
 		}
 	})
 	root.Children(func() {
-		ui.Text(c, label)
+		ui.Text(label)
 		if external {
-			arrow := ui.Icon(c, icon.Must("arrow-up-right")).Size(16, 16)
-			arrow.Translate(2*hover, 0)
+			ui.Icon(icon.Must("arrow-up-right")).Style(
+				s.Width(16),
+				s.Height(16),
+				s.X(func() float32 { return 2 * hover.Get() }),
+			)
 		}
 	})
-	if kit.Clicked(root, sound.Tap) {
+	kit.OnClick(root, sound.Tap, func() {
 		c.OpenURL(url)
-	}
+	})
 	return root
 }
 
 // TextLink is a link whose underline grows on hover.
-func TextLink(c *ui.Context, label, url string) ui.Element {
-	return link(c, label, url, false)
+func TextLink(label, url string) ui.Element {
+	return link(label, url, false)
 }

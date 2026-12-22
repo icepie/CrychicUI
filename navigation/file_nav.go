@@ -1,18 +1,16 @@
-//go:build crychic_legacy
-
 package navigation
 
 import (
 	"path"
 	"strings"
 
-	"github.com/icepie/CrychicUI/sound"
 	"github.com/egoist/mygo/ui"
+	"github.com/icepie/CrychicUI/sound"
 )
 
 // FileNav is a folder tree with icons by file kind.
-func FileNav(c *ui.Context, label string, list []Node, chosen *string, open map[string]bool) ui.Element {
-	return tree(c, "FileNav", label, list, chosen, open, fileIcon, sound.Select)
+func FileNav(label string, list []Node, chosen *string, open map[string]bool) ui.Element {
+	return tree("FileNav", label, list, chosen, open, fileIcon, sound.Select)
 }
 
 // fileIcon picks an icon by folder or extension.

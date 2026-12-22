@@ -1,40 +1,60 @@
-//go:build crychic_legacy
-
 package navigation
 
 import (
+	s "github.com/egoist/mygo/style"
+	"github.com/egoist/mygo/ui"
 	"github.com/icepie/CrychicUI/kit"
 	"github.com/icepie/CrychicUI/sound"
-	"github.com/egoist/mygo/ui"
 )
 
 // PillTabs are tabs whose pill slides to the chosen one.
-func PillTabs(c *ui.Context, label string, names []string, active *int) ui.Element {
+func PillTabs(label string, names []string, active *int) ui.Element {
+	c := ui.Current()
 	tabs("PillTabs", label, names, active)
 	t := c.Theme()
-	shown := *active
-	parts := ui.TabsBase(c, active, len(names))
-	root := parts.List.Label(label).AlignSelf(ui.Start).Gap(t.Space(0.5)).Padding(t.Space(0.5)).Radius(999).Background(t.Surface)
-	id := root.ID()
+	sig := ui.NewSignal(*active)
+	parts := ui.TabsBase(sig)
+	root := parts.List.Label(label).Style(
+		s.AlignSelf(s.Start),
+		s.Gap(t.Space(0.5)),
+		s.Padding(t.Space(0.5)),
+		s.Radius(999),
+		s.Background(s.Palette.Surface),
+	)
 	root.Children(func() {
 		for i, name := range names {
-			c.Key(i)
-			tab := parts.Tab(i).Radius(999)
-			fg := t.TextMuted
-			if i == shown || tab.Hovered() {
-				fg = t.Text
-			}
-			tab.TextColor(tab.AnimateColor("fg", fg, ui.Snappy)).Children(func() {
-				stack(c, i == shown, func() ui.Element {
-					return ui.Box(c).Radius(999).Background(t.Background).Shadow(0, 1, 2, 0, kit.Shade(0.12)).Transition(glide(id))
+			idx := i
+			tab := parts.Tab().Key(idx).Style(
+				s.Radius(999),
+				ui.Animate(&ui.Transition{Animation: ui.Snappy, Colors: true}),
+				s.TextColor(func() s.Color {
+					if sig.Get() == idx {
+						return s.Palette.Text
+					}
+					return s.Palette.TextMuted
+				}),
+				s.Hover(s.TextColor(s.Palette.Text)),
+			)
+			tab.Children(func() {
+				stack(func() bool { return sig.Get() == idx }, func() ui.Element {
+					return ui.Box().Style(
+						s.Radius(999),
+						s.Background(s.Palette.Background),
+						s.Shadow(s.BoxShadow{X: 0, Y: 1, Blur: 2, Spread: 0, Color: kit.Shade(0.12)}),
+						kit.Enter,
+					)
 				}, func() ui.Element {
-					return ui.Box(c).Padding(t.Space(1.5), t.Space(4)).Children(func() { ui.Text(c, name).SingleLine() })
+					return ui.Box().Style(s.Padding(t.Space(1.5), t.Space(4))).Children(func() {
+						ui.Text(name).Style(s.SingleLine(true))
+					})
 				})
 			})
 		}
 	})
-	if kit.Changed(root, sound.Select) {
+	root.OnChange(func() {
+		*active = sig.Get()
+		sound.Play(sound.Select)
 		kit.Log("PillTabs", "picked", "index", *active)
-	}
+	})
 	return root
 }
