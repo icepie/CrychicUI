@@ -67,12 +67,7 @@ func (b branch) rows(list []Node, parent string, depth int) {
 				}
 				return s.Transparent
 			}),
-			s.Hover(s.Background(func() s.Color {
-				if b.chosenSig.Get() == path {
-					return s.Palette.Accent.Alpha(0.12)
-				}
-				return s.Palette.SurfaceHover
-			})),
+			s.Hover(s.Background(s.Palette.SurfaceHover)),
 		))
 		if folder {
 			r.Expanded(openSig.Get)
